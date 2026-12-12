@@ -1,0 +1,40 @@
+{
+  "name": "quotaguard",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Distributed rate-limiting gateway: atomic multi-limit Redis Lua engine, Postgres-backed policies, live React dashboard.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "npm run build -w @quotaguard/limiter && npm run build -w @quotaguard/gateway && npm run build -w @quotaguard/dashboard",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "dev": "npm run dev -w @quotaguard/gateway",
+    "migrate": "npm run migrate -w @quotaguard/gateway",
+    "seed": "npm run seed -w @quotaguard/gateway",
+    "bench": "tsx scripts/bench.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.19.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2",
+    "tsx": "^4.23.15",
+    "ioredis": "^6.1.1"
+  }
+}
