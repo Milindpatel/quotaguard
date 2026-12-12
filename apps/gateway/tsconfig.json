@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "../..",
+    "noEmit": true,
+    "paths": { "@quotaguard/limiter": ["../../packages/limiter/src/index.ts"] }
+  },
+  "include": ["src", "test"]
+}
