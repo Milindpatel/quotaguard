@@ -1,0 +1,51 @@
+# Two gateway replicas sharing one Redis + Postgres, in front of a real upstream.
+# Quotas are enforced across both replicas; policy edits on one reach the other via pub/sub.
+x-gateway: &gateway
+  build: .
+  env_file: .env
+  environment:
+    DATABASE_URL: postgres://postgres:postgres@postgres:5432/quotaguard
+    REDIS_URL: redis://redis:6379/0
+    UPSTREAM_URL: http://upstream:80
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    upstream:
+      condition: service_started
+
+services:
+  gateway-a:
+    <<: *gateway
+    ports: ['8080:8080']
+  gateway-b:
+    <<: *gateway
+    ports: ['8081:8080']
+
+  upstream:
+    image: traefik/whoami:v1.10
+    expose: ['80']
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: quotaguard
+    ports: ['5432:5432']
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    ports: ['6379:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      retries: 30
+
+volumes:
+  pgdata:
